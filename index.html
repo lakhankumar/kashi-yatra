@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kashi Yatra</title>
+<meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111517" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kashi Yatra">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: phone-first app; sticky header, one tab panel at a time, tab bar fixed to the bottom edge. */
+:root {
+  --bg: #f6f6f3;
+  --surface: #ffffff;
+  --sunk: #eeeeea;
+  --fg: #1c2225;
+  --muted: #5f696e;
+  --line: #deded8;
+  --accent: #c4511a;        /* marigold / sindoor */
+  --accent-soft: #f7e3d5;
+  --accent-ink: #ffffff;
+  --river: #2e6d8c;         /* Ganga */
+  --river-soft: #dcebf2;
+  --ok: #2f7a4a;
+  --ok-soft: #dcefe2;
+  --warn: #a8660a;
+  --warn-soft: #f8ead0;
+  --bad: #b3352b;
+  --font-display: "Rozha One", Georgia, serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111517; --surface: #1a2023; --sunk: #222a2e; --fg: #e8ecea; --muted: #9ba6ab; --line: #2d363a;
+    --accent: #f08a4b; --accent-soft: #3b261a; --accent-ink: #1a0f08; --river: #72b3d4; --river-soft: #18303b;
+    --ok: #79c592; --ok-soft: #1b3324; --warn: #e2a64a; --warn-soft: #3a2c14; --bad: #f08079; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111517; --surface: #1a2023; --sunk: #222a2e; --fg: #e8ecea; --muted: #9ba6ab; --line: #2d363a;
+  --accent: #f08a4b; --accent-soft: #3b261a; --accent-ink: #1a0f08; --river: #72b3d4; --river-soft: #18303b;
+  --ok: #79c592; --ok-soft: #1b3324; --warn: #e2a64a; --warn-soft: #3a2c14; --bad: #f08079; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 calc(84px + env(safe-area-inset-bottom, 0px));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 14px 10px; border-bottom: 1px solid var(--line); }
+header.top h1 { font-family: var(--font-display); font-weight: 400; font-size: 24px; line-height: 1.1; margin: 0; }
+header.top p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.status { font-size: 12px; color: var(--muted); margin-top: 4px; min-height: 16px; }
+.status.warn { color: var(--warn); }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: 21px; margin: 0; line-height: 1.2; text-wrap: balance; }
+h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0; font-weight: 600; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.hero { background: var(--river-soft); border-color: transparent; }
+.hero .big { font-family: var(--font-display); font-size: 30px; line-height: 1.1; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.spread { justify-content: space-between; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.pill { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--sunk); color: var(--muted); white-space: nowrap; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.bad { background: var(--warn-soft); color: var(--bad); }
+.pill.city { background: var(--river-soft); color: var(--river); }
+.pill.train { background: var(--accent-soft); color: var(--accent); }
+.sched { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.sched li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.sched li:first-child { border-top: 0; }
+.sched .t { font-family: var(--font-mono); font-size: 12.5px; color: var(--accent); padding-top: 1px; }
+.sched li.past { opacity: .5; }
+.sched li.now { background: var(--accent-soft); border-radius: 8px; margin-inline: -8px; padding-inline: 8px; border-top-color: transparent; }
+.sched li.now + li { border-top-color: transparent; }
+.check { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 9px 0; border-top: 1px solid var(--line); }
+.check:first-child { border-top: 0; }
+.check input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--accent); margin: 1px 0 0; }
+.check.done .label { text-decoration: line-through; color: var(--muted); }
+.check .label { overflow-wrap: anywhere; }
+button, .btn { font: inherit; font-weight: 600; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 9px 14px; cursor: pointer; min-height: 40px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 4px 8px; min-height: 32px; font-weight: 500; font-size: 13px; }
+button.danger { color: var(--bad); }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+form { display: flex; flex-direction: column; gap: 10px; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.fields .full { grid-column: 1 / -1; }
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 500; min-width: 0; }
+input[type=text], input[type=number], input[type=date], select, textarea {
+  font: inherit; font-size: 16px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; width: 100%; min-width: 0;
+}
+textarea { min-height: 90px; resize: vertical; }
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--surface); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+.tabs .in { max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+.tabs button { border: 0; border-radius: 0; background: transparent; color: var(--muted); padding: 10px 2px 8px; font-size: 11.5px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 58px; }
+.tabs button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tabs button[aria-selected="true"] { color: var(--accent); }
+.daypick { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.daypick button { flex: 0 0 auto; min-height: 36px; padding: 6px 11px; font-size: 13px; }
+.daypick button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.bars { display: flex; flex-direction: column; gap: 8px; }
+.bar { display: grid; grid-template-columns: 110px minmax(0, 1fr) 84px; gap: 8px; align-items: center; font-size: 13px; }
+.bar .track { height: 10px; background: var(--sunk); border-radius: 6px; overflow: hidden; }
+.bar .fill { height: 100%; background: var(--accent); border-radius: 6px; }
+.bar .fill.river { background: var(--river); }
+.bar .amt { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.stat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.stat div { background: var(--sunk); border-radius: 10px; padding: 10px; }
+.stat b { display: block; font-family: var(--font-mono); font-size: 18px; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 12px; color: var(--muted); }
+.entry { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-top: 1px solid var(--line); }
+.entry:first-child { border-top: 0; padding-top: 0; }
+.entry p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.entry img { border-radius: 10px; max-height: 360px; object-fit: cover; width: 100%; }
+.exp { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+.exp:first-child { border-top: 0; }
+.exp .amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.empty { color: var(--muted); font-size: 14px; padding: 6px 0; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(74px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 8px 14px; border-radius: 999px; font-size: 13px; z-index: 9; }
+.photo-prev { max-height: 160px; border-radius: 10px; object-fit: cover; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips label, .chips .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font-size: 14px; color: var(--fg); min-height: 36px; }
+.chips label { cursor: pointer; }
+.chips input { width: 18px; height: 18px; accent-color: var(--accent); margin: 0; }
+.chips label.on { border-color: var(--accent); background: var(--accent-soft); }
+.chips .chip button.ghost { padding: 2px 6px; min-height: 28px; }
+.fgroup { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--muted); font-weight: 500; min-width: 0; }
+.bal { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; font-size: 14px; }
+.bal .amt { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.bal .pos { color: var(--ok); } .bal .neg { color: var(--bad); }
+section[hidden] { display: none !important; }
+@media (max-width: 420px) { .fields { grid-template-columns: minmax(0, 1fr); } .bar { grid-template-columns: 88px minmax(0, 1fr) 76px; } .stat b { font-size: 16px; } }
+@media (prefers-reduced-motion: no-preference) { .tabs button, .check { transition: color .15s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Kashi Yatra</h1>
+    <p>Kashi, Ayodhya, Prayagraj · 17–25 Dec 2026 · 7 travellers</p>
+    <div class="status" id="status" role="status"></div>
+  </header>
+
+  <!-- TODAY -->
+  <section id="tab-today" aria-label="Today"></section>
+
+  <!-- PLAN -->
+  <section id="tab-plan" aria-label="Plan" hidden>
+    <div class="daypick" id="daypick" role="group" aria-label="Pick a day"></div>
+    <div id="dayview"></div>
+  </section>
+
+  <!-- CHECKLIST -->
+  <section id="tab-checks" aria-label="Checklist" hidden>
+    <div class="card">
+      <div class="row spread"><h2>To do</h2><span class="pill" id="todo-count"></span></div>
+      <div id="tasks"><p class="empty">Loading your to-do list…</p></div>
+      <form id="task-form">
+        <div class="fields">
+          <label class="f full">New to-do<input type="text" id="task-text" maxlength="200" placeholder="e.g. Buy shawls for the boat ride" required></label>
+          <label class="f">Due date<input type="date" id="task-due"></label>
+          <div class="row" style="align-items:flex-end"><button class="primary" type="submit" id="task-add">Add to-do</button></div>
+        </div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="row spread"><h2>Places visited</h2><span class="pill ok" id="place-count"></span></div>
+      <div id="places"></div>
+    </div>
+  </section>
+
+  <!-- EXPENSES -->
+  <section id="tab-money" aria-label="Expenses" hidden>
+    <div class="card">
+      <h2>Add expense</h2>
+      <form id="exp-form">
+        <div class="fields">
+          <label class="f">Amount (₹)<input type="number" id="exp-amt" inputmode="decimal" min="1" step="1" placeholder="0" required></label>
+          <label class="f">Category<select id="exp-cat"></select></label>
+          <label class="f">Where<select id="exp-city"></select></label>
+          <label class="f">Date<input type="date" id="exp-date" required></label>
+          <label class="f full">Note<input type="text" id="exp-note" maxlength="160" placeholder="e.g. Boat for Ganga Aarti, 7 people"></label>
+          <label class="f full" id="payer-wrap" hidden>Paid by<select id="exp-payer"></select></label>
+          <div class="fgroup full" id="split-wrap" role="group" aria-labelledby="split-lbl" hidden>
+            <div class="row spread"><span id="split-lbl">Split between</span><span class="row" style="gap:2px"><button type="button" class="ghost" id="split-all">All</button><button type="button" class="ghost" id="split-none">None</button></span></div>
+            <div class="chips" id="exp-split"></div>
+          </div>
+          <p class="small muted full" id="people-hint" style="margin:0">Add the travellers at the bottom of this tab to record who paid and who shares each expense.</p>
+        </div>
+        <div class="row"><button class="primary" type="submit" id="exp-add">Save expense</button></div>
+      </form>
+    </div>
+    <div class="card" id="exp-summary"></div>
+    <div class="card"><h2>All expenses</h2><div id="exp-list"><p class="empty">Loading expenses…</p></div></div>
+    <div class="card" id="people-card">
+      <div class="row spread"><h2>Travellers</h2><span class="pill" id="people-count"></span></div>
+      <p class="small muted" style="margin:0">Use the same names as in your Splitwise group, so the import after the trip matches each person.</p>
+      <div class="chips" id="people-list"></div>
+      <form id="person-form"><div class="row" style="flex-wrap:nowrap"><input type="text" id="person-name" maxlength="40" placeholder="Name, e.g. Lakhan" aria-label="Traveller name" required><button type="submit" id="person-add">Add</button></div></form>
+    </div>
+    <div class="card" id="data-card">
+      <h2>Export and backup</h2>
+      <p class="small muted" style="margin:0">Everything is saved only on this phone. Export the expenses for the Splitwise import after the trip, and keep a backup in Files or WhatsApp in case the phone is lost or reset.</p>
+      <div class="row">
+        <button type="button" class="primary" id="exp-export">Export expenses for Splitwise</button>
+        <button type="button" id="backup-export">Back up all data</button>
+        <button type="button" id="backup-import">Restore from backup</button>
+        <input type="file" id="backup-file" accept=".json,application/json" hidden>
+      </div>
+      <p class="small muted" id="storage-note" style="margin:0"></p>
+    </div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section id="tab-notes" aria-label="Journal" hidden>
+    <div class="card">
+      <h2>New journal entry</h2>
+      <form id="note-form">
+        <div class="fields">
+          <label class="f full">What happened<textarea id="note-text" maxlength="4000" placeholder="Darshan at 6:40, queue took 50 minutes. Amma loved the boat aarti." required></textarea></label>
+          <label class="f">Where<select id="note-city"></select></label>
+          <label class="f">Date<input type="date" id="note-date" required></label>
+          <label class="f full" id="photo-wrap" hidden>Photo (optional)<input type="file" id="note-photo" accept="image/*"></label>
+          <img id="photo-prev" class="photo-prev" alt="Selected photo preview" hidden>
+        </div>
+        <div class="row"><button class="primary" type="submit" id="note-add">Save entry</button></div>
+      </form>
+    </div>
+    <div class="card"><h2>Journal</h2><div id="note-list"><p class="empty">Loading journal…</p></div></div>
+  </section>
+</div>
+
+<nav class="tabs" aria-label="Sections"><div class="in" role="tablist">
+  <button role="tab" id="t-today" data-tab="today" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Today</button>
+  <button role="tab" id="t-plan" data-tab="plan" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>Plan</button>
+  <button role="tab" id="t-checks" data-tab="checks" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L6.8 5M3.5 12l1.2 1.2 2.1-2.2M3.5 18l1.2 1.2 2.1-2.2"/></svg>Checklist</button>
+  <button role="tab" id="t-money" data-tab="money" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M7 5h10M7 9.5h10M9 5c4 0 5 4.5 0 4.5H7l7 9"/></svg>Expenses</button>
+  <button role="tab" id="t-notes" data-tab="notes" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 3.5h11l3 3V20.5H5z"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></svg>Journal</button>
+</div></nav>
+
+<script>
+(function () {
+  "use strict";
+  const TRAVELLERS = 7;
+  const CITIES = ["Kashi (Varanasi)", "Ayodhya", "Prayagraj", "On the train", "Before the trip"];
+  const CATS = ["Train tickets", "Stay", "Food", "Local transport", "Boat", "Temple / darshan", "Shopping", "Other"];
+
+  const DAYS = [
+    { date: "2026-12-17", short: "Thu 17", title: "Leave Secunderabad", night: "On the train", city: "On the train", items: [
+      ["09:25", 565, "12791 departs Secunderabad Jn. Carry food, water, blankets and medicines for 28 hours.", "train"] ] },
+    { date: "2026-12-18", short: "Fri 18", title: "Arrive in Kashi, rest", night: "Kashi (Varanasi), 1 of 4", city: "Kashi (Varanasi)", items: [
+      ["13:25", 805, "Arrive at Varanasi Jn. Cab to the hotel with the luggage.", "train"],
+      ["14:30", 870, "Check in, lunch, rest."],
+      ["Evening", 1080, "Early dinner, early night. Ask the hotel about the nearest Vishwanath gate and a locker shop."] ] },
+    { date: "2026-12-19", short: "Sat 19", title: "Kashi Vishwanath darshan", night: "Kashi (Varanasi), 2 of 4", city: "Kashi (Varanasi)", items: [
+      ["05:30", 330, "Kaal Bhairav Temple, a short visit before Vishwanath (1.5 km, auto)."],
+      ["06:30", 390, "Kashi Vishwanath with Sugam Darshan. Phones and electronics in a locker first; buy prasad and jal there."],
+      ["09:00", 540, "Breakfast, back to the hotel, rest."],
+      ["16:30", 990, "Chai or lassi near Godowlia."],
+      ["17:00", 1020, "Dashashwamedh Ghat for sunset; watch the start of the aarti from the steps."],
+      ["18:30", 1110, "Look around Godowlia market, early dinner."] ] },
+    { date: "2026-12-20", short: "Sun 20", title: "Sarnath and the boat aarti", night: "Kashi (Varanasi), 3 of 4", city: "Kashi (Varanasi)", items: [
+      ["09:00", 540, "Sarnath by cab (12 km): Dhamek Stupa, excavation site, museum, Mulagandha Kuti Vihar."],
+      ["12:30", 750, "Back to the hotel, lunch, rest."],
+      ["16:30", 990, "Boat ride along the ghats."],
+      ["18:00", 1080, "Ganga Aarti from the boat (balcony boat about ₹400 per person)."] ] },
+    { date: "2026-12-21", short: "Mon 21", title: "Last full day in Kashi", night: "Kashi (Varanasi), 4 of 4", city: "Kashi (Varanasi)", items: [
+      ["08:00", 480, "Bada Ganesh Temple. Optional second Vishwanath darshan (Monday is busier)."],
+      ["12:00", 720, "Lunch, rest. Sankat Mochan is closed 12 to 3 PM."],
+      ["15:30", 930, "One cab: Sankat Mochan, Durga Kund, Tulsi Manas Mandir, BHU Vishwanath Temple."],
+      ["19:00", 1140, "Godowlia shopping. Buy today, you leave tomorrow."] ] },
+    { date: "2026-12-22", short: "Tue 22", title: "Kashi to Ayodhya", night: "Ayodhya", city: "Ayodhya", items: [
+      ["07:00", 420, "Malaiyo in the old-city lanes (mornings only)."],
+      ["12:30", 750, "Early lunch, check out."],
+      ["13:15", 795, "Cab to Varanasi Jn. Allow an hour for traffic."],
+      ["14:25", 865, "19168 Sabarmati Exp departs Varanasi Jn.", "train"],
+      ["18:19", 1099, "Arrive at Ayodhya Dham Jn, e-rickshaw to the hotel. Saryu aarti only if everyone has energy.", "train"] ] },
+    { date: "2026-12-23", short: "Wed 23", title: "Ayodhya darshan, on to Prayagraj", night: "Prayagraj", city: "Ayodhya", items: [
+      ["06:30", 390, "Ram Mandir darshan. No phones. Ask about wheelchairs or battery cars at the entrance."],
+      ["09:30", 570, "Kanak Bhawan, then Hanuman Garhi (about 70 steps, take it slow)."],
+      ["12:30", 750, "Early lunch, check out by 13:30."],
+      ["14:00", 840, "Auto or cab to Ayodhya Cantt station (7 km). Not Ayodhya Dham."],
+      ["14:50", 890, "22130 Tulsi Exp departs Ayodhya Cantt.", "train"],
+      ["17:55", 1075, "Arrive at Prayagraj Jn, cab to the hotel, early night.", "train"] ] },
+    { date: "2026-12-24", short: "Thu 24", title: "Prayagraj, then the train home", night: "On the train", city: "Prayagraj", items: [
+      ["07:30", 450, "Check 12792 running status (December fog). Carry shawls for the boat."],
+      ["08:00", 480, "Triveni Sangam by boat: holy dip, feed the gulls. Agree the boat price first."],
+      ["09:30", 570, "Bade Hanuman (Lete Hanuman) temple."],
+      ["10:00", 600, "Akshayavat and Patalpuri temple inside the old fort."],
+      ["11:00", 660, "Alopi Devi temple on the way back."],
+      ["12:00", 720, "Lunch, rest. Ask for late check-out."],
+      ["16:00", 960, "Anand Bhawan (optional)."],
+      ["17:15", 1035, "Kachori-sabzi, jalebi; buy Allahabadi guavas for the train."],
+      ["19:00", 1140, "Reach Prayagraj Jn."],
+      ["20:00", 1200, "12792 departs Prayagraj Jn.", "train"] ] },
+    { date: "2026-12-25", short: "Fri 25", title: "Home", night: "Home", city: "On the train", items: [
+      ["21:30", 1290, "Arrive at Secunderabad Jn.", "train"] ] },
+  ];
+
+  const PLACES = [
+    ["Kashi (Varanasi)", [["kaal","Kaal Bhairav"],["kvt","Kashi Vishwanath"],["dashash","Dashashwamedh Ghat, Ganga Aarti by boat"],["sarnath","Sarnath"],["badaganesh","Bada Ganesh"],["sankat","Sankat Mochan"],["durgakund","Durga Kund"],["manas","Tulsi Manas Mandir"],["bhuvt","BHU Vishwanath Temple"],["godowlia","Godowlia shopping"],["malaiyo","Malaiyo"]]],
+    ["Ayodhya", [["rammandir","Ram Mandir"],["kanak","Kanak Bhawan"],["hanumangarhi","Hanuman Garhi"],["saryu","Saryu aarti, Ram ki Paidi"]]],
+    ["Prayagraj", [["sangam","Triveni Sangam"],["badehanuman","Bade Hanuman"],["akshayavat","Akshayavat and Patalpuri"],["alopi","Alopi Devi"],["anand","Anand Bhawan"],["guava","Allahabadi guavas"]]],
+  ];
+
+  // ---------- helpers ----------
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props, ...kids) => {
+    const n = document.createElement(tag);
+    if (props) for (const k in props) {
+      if (k === "class") n.className = props[k];
+      else if (k === "text") n.textContent = props[k];
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), props[k]);
+      else if (props[k] !== undefined && props[k] !== null && props[k] !== false) n.setAttribute(k, props[k]);
+    }
+    for (const c of kids) if (c != null) n.append(c);
+    return n;
+  };
+  const rupees = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+  const istParts = () => {
+    const p = {};
+    new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(new Date()).forEach((x) => { p[x.type] = x.value; });
+    return { date: `${p.year}-${p.month}-${p.day}`, min: (+p.hour) * 60 + (+p.minute) };
+  };
+  const fmtDate = (d) => {
+    if (!d) return "";
+    const [y, m, dd] = d.split("-").map(Number);
+    return new Date(Date.UTC(y, m - 1, dd)).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  };
+  const daysBetween = (a, b) => {
+    const p = (s) => { const [y, m, d] = s.split("-").map(Number); return Date.UTC(y, m - 1, d); };
+    return Math.round((p(b) - p(a)) / 86400000);
+  };
+  let toastT;
+  const toast = (msg) => {
+    let t = document.querySelector(".toast");
+    if (!t) { t = el("div", { class: "toast", role: "status" }); document.body.append(t); }
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2200);
+  };
+  const setStatus = (msg, warn) => { const s = $("status"); s.textContent = msg || ""; s.classList.toggle("warn", !!warn); };
+
+  // ---------- state ----------
+  const state = { tasks: null, checks: {}, expenses: null, notes: null, people: null, db: null, assets: null, readOnly: false };
+  const headcount = () => (state.people && state.people.length) || TRAVELLERS;
+  const splitOff = new Set(); // names unticked in the current expense form
+  let peopleKey = null;
+  let planDay = null;
+
+  // ---------- tabs ----------
+  const TABS = ["today", "plan", "checks", "money", "notes"];
+  function showTab(name) {
+    if (!TABS.includes(name)) name = "today";
+    TABS.forEach((t) => {
+      $("tab-" + t).hidden = t !== name;
+      $("t-" + t).setAttribute("aria-selected", String(t === name));
+    });
+    try { localStorage.setItem("yatra-tab", name); } catch (e) {}
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+  // ---------- selects ----------
+  const fillSelect = (sel, opts) => { opts.forEach((o) => sel.append(el("option", { value: o, text: o }))); };
+  fillSelect($("exp-cat"), CATS);
+  fillSelect($("exp-city"), CITIES);
+  fillSelect($("note-city"), CITIES.slice(0, 4));
+  const now0 = istParts();
+  const todayDay = DAYS.find((d) => d.date === now0.date);
+  $("exp-date").value = now0.date;
+  $("note-date").value = now0.date;
+  if (todayDay) { $("exp-city").value = todayDay.city; $("note-city").value = todayDay.city; }
+
+  // ---------- TODAY ----------
+  function renderToday() {
+    const box = $("tab-today");
+    box.replaceChildren();
+    const now = istParts();
+    const first = DAYS[0].date, last = DAYS[DAYS.length - 1].date;
+    const day = DAYS.find((d) => d.date === now.date);
+
+    if (now.date < first) {
+      const n = daysBetween(now.date, first);
+      box.append(el("div", { class: "card hero" },
+        el("h3", { text: "Countdown" }),
+        el("div", { class: "big", text: n === 1 ? "1 day to go" : `${n} days to go` }),
+        el("div", { class: "small", text: "12791 leaves Secunderabad at 09:25 on Thu 17 Dec." })));
+    } else if (now.date > last) {
+      box.append(el("div", { class: "card hero" }, el("h3", { text: "Trip complete" }), el("div", { class: "big", text: "Har Har Mahadev" }),
+        el("div", { class: "small", text: "Your journal and expenses are saved below." })));
+    } else if (day) {
+      const items = day.items;
+      let nextIdx = items.findIndex((it) => it[1] >= now.min);
+      const next = nextIdx >= 0 ? items[nextIdx] : null;
+      const hero = el("div", { class: "card hero" },
+        el("div", { class: "row spread" }, el("h3", { text: `${day.short} · ${day.title}` }), el("span", { class: "pill city", text: "Night: " + day.night.split(",")[0] })));
+      if (next) {
+        const mins = next[1] - now.min;
+        const when = mins <= 0 ? "now" : mins < 60 ? `in ${mins} min` : `in ${Math.floor(mins / 60)} h ${mins % 60} min`;
+        hero.append(el("div", { class: "small muted", text: "Next up " + when }), el("div", { class: "big", text: next[0] }), el("div", { text: next[2] }));
+      } else {
+        hero.append(el("div", { class: "big", text: "Done for today" }), el("div", { text: "Rest well. Tomorrow's plan is in the Plan tab." }));
+      }
+      box.append(hero);
+      const card = el("div", { class: "card" }, el("h2", { text: "Today's plan" }));
+      card.append(schedule(day, now));
+      box.append(card);
+    }
+
+    // To-dos due
+    const tasksCard = el("div", { class: "card" }, el("div", { class: "row spread" }, el("h2", { text: "To do next" }), el("button", { class: "ghost", type: "button", text: "All to-dos", onclick: () => showTab("checks") })));
+    if (state.tasks === null) tasksCard.append(el("p", { class: "empty", text: "Loading your to-do list…" }));
+    else {
+      const open = state.tasks.filter((t) => !t.done).sort(byDue).slice(0, 4);
+      if (!open.length) tasksCard.append(el("p", { class: "empty", text: "Nothing left to do. Add one in Checklist." }));
+      open.forEach((t) => tasksCard.append(taskRow(t)));
+    }
+    box.append(tasksCard);
+
+    // Money snapshot
+    const spent = (state.expenses || []).reduce((s, e) => s + (+e.amount || 0), 0);
+    const todaySpent = (state.expenses || []).filter((e) => e.date === now.date).reduce((s, e) => s + (+e.amount || 0), 0);
+    box.append(el("div", { class: "card" },
+      el("div", { class: "row spread" }, el("h2", { text: "Spending" }), el("button", { class: "ghost", type: "button", text: "Add expense", onclick: () => { showTab("money"); $("exp-amt").focus(); } })),
+      el("div", { class: "stat" },
+        el("div", {}, el("b", { text: rupees(todaySpent) }), el("span", { text: "Today" })),
+        el("div", {}, el("b", { text: rupees(spent) }), el("span", { text: "Whole trip" })),
+        el("div", {}, el("b", { text: rupees(spent / headcount()) }), el("span", { text: `Per person (${headcount()})` })))));
+
+    box.append(el("p", { class: "small muted", text: "Reminders show here while the page is open. Your phone won't get alerts from this page, so set alarms for the train times." }));
+  }
+
+  function schedule(day, now) {
+    const ul = el("ul", { class: "sched" });
+    const isToday = now && day.date === now.date;
+    const nextIdx = isToday ? day.items.findIndex((it) => it[1] >= now.min) : -1;
+    day.items.forEach((it, i) => {
+      let cls = "";
+      if (isToday && (nextIdx === -1 || i < nextIdx)) cls = "past";
+      if (isToday && i === nextIdx) cls = "now";
+      const txt = el("span", {}, it[3] === "train" ? el("span", { class: "pill train", text: "Train" }) : null, it[3] === "train" ? " " : null, it[2]);
+      ul.append(el("li", { class: cls }, el("span", { class: "t", text: it[0] }), txt));
+    });
+    return ul;
+  }
+
+  // ---------- PLAN ----------
+  function renderPlan() {
+    const pick = $("daypick");
+    if (!pick.childElementCount) {
+      DAYS.forEach((d) => pick.append(el("button", { type: "button", id: "dp-" + d.date, "aria-pressed": "false", text: d.short, onclick: () => { planDay = d.date; renderPlan(); } })));
+    }
+    const now = istParts();
+    if (!planDay) planDay = (DAYS.find((d) => d.date === now.date) || DAYS[0]).date;
+    pick.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.id === "dp-" + planDay)));
+    const d = DAYS.find((x) => x.date === planDay);
+    $("dayview").replaceChildren(el("div", { class: "card" },
+      el("div", { class: "row spread" }, el("h2", { text: `${d.short} · ${d.title}` })),
+      el("div", { class: "row" }, el("span", { class: "pill city", text: "Night: " + d.night })),
+      schedule(d, now),
+      el("a", { href: "https://claude.ai/artifact/DnsxjgxdQwuVsP41wSaST2", target: "_blank", rel: "noopener", class: "small", style: "color:var(--accent)", text: "Open the route map (needs internet) ↗" })));
+  }
+
+  // ---------- CHECKLIST ----------
+  const byDue = (a, b) => (a.due || "9999").localeCompare(b.due || "9999") || (a.order || 0) - (b.order || 0);
+  function dueBadge(t) {
+    if (!t.due) return null;
+    if (t.done) return el("span", { class: "pill ok", text: "Done" });
+    const n = daysBetween(istParts().date, t.due);
+    if (n < 0) return el("span", { class: "pill bad", text: "Overdue · " + fmtDate(t.due) });
+    if (n <= 3) return el("span", { class: "pill warn", text: (n === 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`) });
+    return el("span", { class: "pill", text: "By " + fmtDate(t.due) });
+  }
+  function taskRow(t) {
+    const id = "task-" + t.id;
+    const cb = el("input", { type: "checkbox", id, disabled: state.readOnly });
+    cb.checked = !!t.done;
+    cb.addEventListener("change", async () => {
+      cb.disabled = true;
+      try { await state.db.collection("tasks").doc(t.id).update({ done: cb.checked, doneAt: cb.checked ? new Date().toISOString() : null }); }
+      catch (e) { cb.checked = !cb.checked; writeFailed(e); }
+      finally { cb.disabled = state.readOnly; }
+    });
+    const right = el("div", { class: "row", style: "justify-content:flex-end;gap:4px" }, dueBadge(t));
+    if (!state.readOnly) right.append(deleteButton(() => state.db.collection("tasks").doc(t.id).delete(), "To-do deleted"));
+    return el("div", { class: "check" + (t.done ? " done" : "") }, cb, el("label", { class: "label", for: id, text: t.text }), right);
+  }
+  function deleteButton(doDelete, msg, label = "Delete", aria) {
+    const b = el("button", { class: "ghost danger", type: "button", text: label, "aria-label": aria });
+    let armed = false, t;
+    b.addEventListener("click", async () => {
+      if (!armed) { armed = true; b.textContent = "Tap to confirm"; t = setTimeout(() => { armed = false; b.textContent = label; }, 3000); return; }
+      clearTimeout(t); b.disabled = true;
+      try { await doDelete(); toast(msg); } catch (e) { writeFailed(e); b.disabled = false; }
+    });
+    return b;
+  }
+  function renderChecks() {
+    const box = $("tasks");
+    if (state.tasks === null) return;
+    box.replaceChildren();
+    const list = [...state.tasks].sort((a, b) => (a.done - b.done) || byDue(a, b));
+    if (!list.length) box.append(el("p", { class: "empty", text: "No to-dos yet. Add the first one below." }));
+    list.forEach((t) => box.append(taskRow(t)));
+    const open = state.tasks.filter((t) => !t.done).length;
+    $("todo-count").textContent = open ? `${open} open` : "All done";
+
+    const pbox = $("places");
+    pbox.replaceChildren();
+    let done = 0, total = 0;
+    PLACES.forEach(([city, items]) => {
+      pbox.append(el("h3", { text: city, style: "margin-top:8px" }));
+      items.forEach(([pid, name]) => {
+        total++;
+        const c = state.checks[pid];
+        if (c && c.done) done++;
+        const id = "place-" + pid;
+        const cb = el("input", { type: "checkbox", id, disabled: state.readOnly });
+        cb.checked = !!(c && c.done);
+        cb.addEventListener("change", async () => {
+          cb.disabled = true;
+          try { await state.db.collection("checks").doc(pid).set({ done: cb.checked, at: new Date().toISOString(), name }); }
+          catch (e) { cb.checked = !cb.checked; writeFailed(e); }
+          finally { cb.disabled = state.readOnly; }
+        });
+        const when = c && c.done && c.at ? el("span", { class: "small muted", text: new Date(c.at).toLocaleDateString("en-IN", { day: "numeric", month: "short" }) }) : el("span");
+        pbox.append(el("div", { class: "check" + (c && c.done ? " done" : "") }, cb, el("label", { class: "label", for: id, text: name }), when));
+      });
+    });
+    $("place-count").textContent = `${done} of ${total}`;
+  }
+  $("task-form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const text = $("task-text").value.trim();
+    if (!text || !state.db) return;
+    $("task-add").disabled = true;
+    try {
+      await state.db.collection("tasks").add({ text, due: $("task-due").value || null, done: false, created: new Date().toISOString(), order: Date.now() });
+      $("task-text").value = ""; $("task-due").value = ""; toast("To-do added");
+    } catch (e) { writeFailed(e); }
+    finally { $("task-add").disabled = state.readOnly; }
+  });
+
+  // ---------- EXPENSES ----------
+  function renderMoney() {
+    const list = $("exp-list"), sum = $("exp-summary");
+    if (state.expenses === null) return;
+    const ex = [...state.expenses].sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.created || "").localeCompare(a.created || ""));
+    const total = ex.reduce((s, e) => s + (+e.amount || 0), 0);
+    sum.replaceChildren(el("h2", { text: "Summary" }),
+      el("div", { class: "stat" },
+        el("div", {}, el("b", { text: rupees(total) }), el("span", { text: "Total" })),
+        el("div", {}, el("b", { text: rupees(total / headcount()) }), el("span", { text: `Per person (${headcount()})` })),
+        el("div", {}, el("b", { text: String(ex.length) }), el("span", { text: "Entries" }))));
+    if (total > 0) {
+      const group = (key) => { const m = {}; ex.forEach((e) => { m[e[key]] = (m[e[key]] || 0) + (+e.amount || 0); }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+      const bars = (title, rows, river) => {
+        const max = rows[0][1];
+        const wrap = el("div", { class: "bars" }, el("h3", { text: title }));
+        rows.forEach(([k, v]) => wrap.append(el("div", { class: "bar" }, el("span", { text: k }), el("div", { class: "track" }, el("div", { class: "fill" + (river ? " river" : ""), style: `width:${Math.max(3, v / max * 100)}%` })), el("span", { class: "amt", text: rupees(v) }))));
+        return wrap;
+      };
+      sum.append(bars("By category", group("category")), bars("By place", group("city"), true));
+    }
+    const bal = balances(ex);
+    if (bal.length) {
+      const box = el("div", { class: "bal" });
+      bal.forEach(([name, v]) => box.append(el("span", { text: name }),
+        el("span", { class: "amt " + (v > 0.5 ? "pos" : v < -0.5 ? "neg" : "muted"), text: v > 0.5 ? "gets back " + rupees(v) : v < -0.5 ? "owes " + rupees(-v) : "settled" })));
+      sum.append(el("div", { class: "bars" }, el("h3", { text: "Balances" }), box,
+        el("p", { class: "small muted", style: "margin:0", text: "From expenses with a payer and split. Splitwise should show the same after the import, give or take a rupee of rounding." })));
+    }
+    renderPeople();
+    list.replaceChildren();
+    if (!ex.length) { list.append(el("p", { class: "empty", text: "No expenses yet. Add the first one above, for example the train tickets." })); return; }
+    let lastDate = null;
+    ex.forEach((e) => {
+      if (e.date !== lastDate) {
+        lastDate = e.date;
+        const dayTotal = ex.filter((x) => x.date === e.date).reduce((s, x) => s + (+x.amount || 0), 0);
+        list.append(el("div", { class: "row spread", style: "margin-top:10px" }, el("h3", { text: fmtDate(e.date) }), el("span", { class: "small muted mono", text: rupees(dayTotal) })));
+      }
+      const meta = el("div", { class: "row small muted", style: "gap:6px" }, el("span", { class: "pill", text: e.category }), el("span", { text: e.city }));
+      if (e.paidBy) meta.append(el("span", { text: `· ${e.paidBy} paid, split ${splitLabel(e)}` }));
+      if (!state.readOnly) meta.append(deleteButton(() => state.db.collection("expenses").doc(e.id).delete(), "Expense deleted"));
+      list.append(el("div", { class: "exp" }, el("div", { text: e.note || e.category }), el("div", { class: "amt", text: rupees(+e.amount || 0) }), meta));
+    });
+  }
+  function splitLabel(e) {
+    const n = (e.splitWith || []).length;
+    const all = state.people && state.people.length && n === state.people.length && state.people.every((p) => e.splitWith.includes(p.name));
+    return all ? `all ${n}` : n <= 3 ? e.splitWith.join(", ") : `${n} ways`;
+  }
+  function balances(ex) {
+    const m = {};
+    ex.forEach((e) => {
+      const amt = +e.amount || 0, sw = e.splitWith || [];
+      if (!e.paidBy || !sw.length || !amt) return;
+      m[e.paidBy] = (m[e.paidBy] || 0) + amt;
+      sw.forEach((n) => { m[n] = (m[n] || 0) - amt / sw.length; });
+    });
+    return Object.entries(m).sort((a, b) => b[1] - a[1]);
+  }
+  function readPayer() { try { return localStorage.getItem("yatra-payer"); } catch (e) { return null; } }
+  function renderPeople() {
+    const people = state.people || [];
+    const names = people.map((p) => p.name);
+    $("people-count").textContent = people.length ? `${people.length}` : "None yet";
+    $("payer-wrap").hidden = $("split-wrap").hidden = !people.length;
+    $("people-hint").hidden = !!people.length || state.people === null;
+    const key = names.join("\u0001") + "|" + state.readOnly;
+    if (key === peopleKey) return;
+    peopleKey = key;
+    const pl = $("people-list");
+    pl.replaceChildren();
+    if (!people.length) pl.append(el("p", { class: "empty", style: "padding:0", text: "No travellers added yet." }));
+    people.forEach((p) => {
+      const chip = el("span", { class: "chip" }, el("span", { text: p.name }));
+      if (!state.readOnly) chip.append(deleteButton(() => state.db.collection("people").doc(p.id).delete(), p.name + " removed", "×", "Remove " + p.name));
+      pl.append(chip);
+    });
+    const sel = $("exp-payer"), keep = sel.value || readPayer();
+    sel.replaceChildren();
+    names.forEach((n) => sel.append(el("option", { value: n, text: n })));
+    if (names.includes(keep)) sel.value = keep;
+    [...splitOff].forEach((n) => { if (!names.includes(n)) splitOff.delete(n); });
+    drawSplit();
+  }
+  function drawSplit() {
+    const box = $("exp-split");
+    box.replaceChildren();
+    (state.people || []).forEach((p, i) => {
+      const id = "split-" + i, on = !splitOff.has(p.name);
+      const cb = el("input", { type: "checkbox", id });
+      cb.checked = on;
+      const lab = el("label", { for: id, class: on ? "on" : "" }, cb, p.name);
+      cb.addEventListener("change", () => { cb.checked ? splitOff.delete(p.name) : splitOff.add(p.name); lab.className = cb.checked ? "on" : ""; });
+      box.append(lab);
+    });
+  }
+  $("split-all").addEventListener("click", () => { splitOff.clear(); drawSplit(); });
+  $("split-none").addEventListener("click", () => { (state.people || []).forEach((p) => splitOff.add(p.name)); drawSplit(); });
+  $("exp-payer").addEventListener("change", () => { try { localStorage.setItem("yatra-payer", $("exp-payer").value); } catch (e) {} });
+  $("person-form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const name = $("person-name").value.trim().replace(/\s+/g, " ");
+    if (!name || !state.db) return;
+    if ((state.people || []).some((p) => p.name.toLowerCase() === name.toLowerCase())) { toast(name + " is already on the list"); return; }
+    $("person-add").disabled = true;
+    try { await state.db.collection("people").add({ name, order: Date.now() }); $("person-name").value = ""; toast(name + " added"); }
+    catch (e) { writeFailed(e); }
+    finally { $("person-add").disabled = state.readOnly; }
+  });
+
+  $("exp-form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const amount = Math.round(parseFloat($("exp-amt").value));
+    if (!(amount > 0) || !state.db) return;
+    const people = state.people || [];
+    let paidBy = null, splitWith = null;
+    if (people.length) {
+      paidBy = $("exp-payer").value || null;
+      splitWith = people.map((p) => p.name).filter((n) => !splitOff.has(n));
+      if (!paidBy) { toast("Pick who paid"); return; }
+      if (!splitWith.length) { toast("Pick at least one person to split with"); return; }
+    }
+    $("exp-add").disabled = true;
+    try {
+      await state.db.collection("expenses").add({ amount, category: $("exp-cat").value, city: $("exp-city").value, date: $("exp-date").value, note: $("exp-note").value.trim(), paidBy, splitWith, created: new Date().toISOString() });
+      $("exp-amt").value = ""; $("exp-note").value = ""; splitOff.clear(); drawSplit(); toast("Saved " + rupees(amount));
+    } catch (e) { writeFailed(e); }
+    finally { $("exp-add").disabled = state.readOnly; }
+  });
+
+  // ---------- JOURNAL ----------
+  let pendingPhoto = null;
+  $("note-photo").addEventListener("change", async () => {
+    const f = $("note-photo").files[0];
+    pendingPhoto = null; $("photo-prev").hidden = true;
+    if (!f) return;
+    try {
+      pendingPhoto = await shrink(f);
+      $("photo-prev").src = URL.createObjectURL(pendingPhoto); $("photo-prev").hidden = false;
+    } catch (e) { toast("That photo couldn't be read. Try a JPEG or PNG."); $("note-photo").value = ""; }
+  });
+  function shrink(file) {
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 1600, s = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas"); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        c.toBlob((b) => b ? res(b) : rej(new Error("encode")), "image/jpeg", 0.82);
+        URL.revokeObjectURL(img.src);
+      };
+      img.onerror = rej;
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  function renderNotes() {
+    const list = $("note-list");
+    if (state.notes === null) return;
+    const ns = [...state.notes].sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.created || "").localeCompare(a.created || ""));
+    list.replaceChildren();
+    if (!ns.length) { list.append(el("p", { class: "empty", text: "No entries yet. Write a line after each darshan so you remember the day." })); return; }
+    ns.forEach((n) => {
+      const head = el("div", { class: "row spread" }, el("div", { class: "row", style: "gap:6px" }, el("h3", { text: fmtDate(n.date) }), el("span", { class: "pill city", text: n.city })));
+      if (!state.readOnly) head.append(deleteButton(async () => {
+        await state.db.collection("notes").doc(n.id).delete();
+        if (n.photo && state.assets) { try { await state.assets.delete(n.photo); } catch (e) {} }
+      }, "Entry deleted"));
+      const e = el("div", { class: "entry" }, head, el("p", { text: n.text }));
+      if (n.photo) {
+        const img = el("img", { alt: "Photo from " + fmtDate(n.date) });
+        photoURL(n.photo).then((u) => { if (u) img.src = u; else img.replaceWith(el("p", { class: "small muted", text: "Photo unavailable." })); });
+        e.append(img);
+      }
+      list.append(e);
+    });
+  }
+  $("note-form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const text = $("note-text").value.trim();
+    if (!text || !state.db) return;
+    $("note-add").disabled = true;
+    try {
+      let photo = null;
+      if (pendingPhoto && state.assets) {
+        try { photo = (await state.assets.upload(pendingPhoto, { type: "image/jpeg" })).id; }
+        catch (e) { toast("Photo didn't upload; the text was saved."); }
+      }
+      await state.db.collection("notes").add({ text, city: $("note-city").value, date: $("note-date").value, photo, created: new Date().toISOString() });
+      $("note-text").value = ""; $("note-photo").value = ""; pendingPhoto = null; $("photo-prev").hidden = true; toast("Entry saved");
+    } catch (e) { writeFailed(e); }
+    finally { $("note-add").disabled = state.readOnly; }
+  });
+
+  // ---------- data: IndexedDB, stored only on this phone ----------
+  const DATA = ["tasks", "checks", "expenses", "notes", "people"];
+  const STORES = DATA.concat(["photos"]);
+  let idb = null;
+  function openDB() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open("kashi-yatra", 1);
+      r.onupgradeneeded = () => { STORES.forEach((n) => { if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: "id" }); }); };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+      r.onblocked = () => rej(new Error("blocked"));
+    });
+  }
+  function tx(store, mode, fn) {
+    return new Promise((res, rej) => {
+      const t = idb.transaction(store, mode);
+      const req = fn(t.objectStore(store));
+      let out;
+      if (req) req.onsuccess = () => { out = req.result; };
+      t.oncomplete = () => res(out);
+      t.onerror = () => rej(t.error);
+      t.onabort = () => rej(t.error || new Error("aborted"));
+    });
+  }
+  const getAll = (s) => tx(s, "readonly", (os) => os.getAll());
+  const getOne = (s, id) => tx(s, "readonly", (os) => os.get(id));
+  const putOne = (s, obj) => tx(s, "readwrite", (os) => os.put(obj));
+  const delOne = (s, id) => tx(s, "readwrite", (os) => os.delete(id));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+  async function reload(s) {
+    const docs = await getAll(s);
+    if (s === "checks") { const m = {}; docs.forEach((d) => { m[d.id] = d; }); state.checks = m; }
+    else if (s === "people") state.people = docs.sort((a, b) => (a.order || 0) - (b.order || 0));
+    else state[s] = docs;
+    renderAll();
+  }
+  // Same calls the page already makes: collection(x).add(), .doc(id).set/update/delete()
+  const db = {
+    collection(s) {
+      return {
+        add: async (d) => { const id = uid(); await putOne(s, Object.assign({}, d, { id })); await reload(s); return { id }; },
+        doc: (id) => ({
+          set: async (d) => { await putOne(s, Object.assign({}, d, { id })); await reload(s); },
+          update: async (p) => { const cur = await getOne(s, id); await putOne(s, Object.assign({}, cur || {}, p, { id })); await reload(s); },
+          delete: async () => { await delOne(s, id); await reload(s); },
+        }),
+      };
+    },
+  };
+  const photoURLs = {};
+  const assets = {
+    async upload(blob) { const id = uid(); await putOne("photos", { id, type: blob.type || "image/jpeg", buf: await blob.arrayBuffer() }); return { id }; },
+    async delete(id) { await delOne("photos", id); if (photoURLs[id]) { URL.revokeObjectURL(photoURLs[id]); delete photoURLs[id]; } },
+  };
+  async function photoURL(id) {
+    if (photoURLs[id]) return photoURLs[id];
+    try {
+      const p = await getOne("photos", id);
+      return p ? (photoURLs[id] = URL.createObjectURL(new Blob([p.buf], { type: p.type }))) : null;
+    } catch (e) { return null; }
+  }
+
+  function writeFailed(e) {
+    console.error(e);
+    if (e && e.name === "QuotaExceededError") toast("Phone storage is full. Delete some photos or free up space.");
+    else toast("Couldn't save. Try again.");
+  }
+  function setReadOnly() {
+    state.readOnly = true;
+    ["task-add", "exp-add", "note-add", "person-add", "backup-import"].forEach((id) => { $(id).disabled = true; });
+    renderAll();
+  }
+  function renderAll() { renderToday(); renderPlan(); renderChecks(); renderMoney(); renderNotes(); }
+
+  // ---------- export, backup, restore ----------
+  const b64 = (buf) => { let s = ""; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+  const unb64 = (str) => { const s = atob(str); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b.buffer; };
+
+  async function shareFile(file) {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: file.name }); return; }
+    const url = URL.createObjectURL(file);
+    const a = el("a", { href: url, download: file.name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+  // iOS only opens the share sheet straight after a tap. If preparing the file took too long,
+  // keep it ready and ask for one more tap.
+  let pending = null;
+  async function deliver(btn, label, name, build) {
+    try {
+      if (pending && pending.btn === btn) { const f = pending.file; pending = null; btn.textContent = label; await shareFile(f); return; }
+      const obj = await build();
+      if (!obj) return;
+      const file = new File([JSON.stringify(obj, null, 2)], name, { type: "application/json" });
+      try { await shareFile(file); }
+      catch (e) {
+        if (e && e.name === "NotAllowedError") { pending = { btn, file }; btn.textContent = "Tap again to share"; return; }
+        throw e;
+      }
+    } catch (e) {
+      if (!(e && e.name === "AbortError")) { console.error(e); toast("Couldn't export. Try again."); }
+    }
+  }
+  $("exp-export").addEventListener("click", (ev) => deliver(ev.currentTarget, "Export expenses for Splitwise", `kashi-expenses-${istParts().date}.json`, async () => {
+    const ex = (state.expenses || []).slice().sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.created || "").localeCompare(b.created || ""));
+    if (!ex.length) { toast("No expenses to export yet"); return null; }
+    return ex.map((e) => ({ id: e.id, amount: e.amount, category: e.category, city: e.city, date: e.date, note: e.note || "", paidBy: e.paidBy || null, splitWith: e.splitWith || null }));
+  }));
+  $("backup-export").addEventListener("click", (ev) => deliver(ev.currentTarget, "Back up all data", `kashi-yatra-backup-${istParts().date}.json`, async () => {
+    const out = { app: "kashi-yatra", version: 1, exported: new Date().toISOString() };
+    for (const s of DATA) out[s] = await getAll(s);
+    out.photos = (await getAll("photos")).map((p) => ({ id: p.id, type: p.type, data: b64(p.buf) }));
+    return out;
+  }));
+  $("backup-import").addEventListener("click", () => $("backup-file").click());
+  $("backup-file").addEventListener("change", async () => {
+    const f = $("backup-file").files[0];
+    $("backup-file").value = "";
+    if (!f || !idb) return;
+    let data;
+    try { data = JSON.parse(await f.text()); } catch (e) { data = null; }
+    if (!data || data.app !== "kashi-yatra") { toast("That file isn't a Kashi Yatra backup."); return; }
+    try {
+      let n = 0;
+      for (const s of DATA) for (const d of (Array.isArray(data[s]) ? data[s] : [])) { if (d && d.id) { await putOne(s, d); n++; } }
+      for (const p of (Array.isArray(data.photos) ? data.photos : [])) { if (p && p.id && p.data) { await putOne("photos", { id: p.id, type: p.type || "image/jpeg", buf: unb64(p.data) }); n++; } }
+      for (const s of DATA) await reload(s);
+      toast(`Restored ${n} item${n === 1 ? "" : "s"}`);
+    } catch (e) { writeFailed(e); }
+  });
+
+  const standalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  async function storageNote() {
+    let kept = false;
+    try { if (navigator.storage && navigator.storage.persist) kept = (await navigator.storage.persisted()) || (await navigator.storage.persist()); } catch (e) {}
+    $("storage-note").textContent = !standalone()
+      ? "Add this app to your Home Screen and open it from there. Safari and the Home Screen app keep separate data."
+      : kept ? "This phone has marked the app's data to be kept." : "Back up now and then: the phone can clear app data when storage runs low.";
+  }
+
+  async function start() {
+    renderAll();
+    const tab = (() => { try { return localStorage.getItem("yatra-tab"); } catch (e) { return null; } })();
+    showTab(location.hash.slice(1) || tab || "today");
+    setInterval(() => { renderToday(); }, 60000);
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    try { idb = await openDB(); }
+    catch (e) {
+      setStatus("This browser can't save data. In Safari, turn off Private Browsing.", true);
+      state.tasks = []; state.expenses = []; state.notes = []; state.people = []; setReadOnly(); return;
+    }
+    state.db = db; state.assets = assets; $("photo-wrap").hidden = false;
+    for (const s of DATA) await reload(s);
+    if (!standalone()) setStatus("Open from your Home Screen to use it offline.", true);
+    storageNote();
+  }
+  window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+  start();
+})();
+</script>
+
+</body></html>
