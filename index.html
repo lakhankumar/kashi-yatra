@@ -262,15 +262,17 @@ section[hidden] { display: none !important; }
   "use strict";
   const TRAVELLERS = 7;
   const CITIES = ["Kashi (Varanasi)", "Ayodhya", "Prayagraj", "On the train", "Before the trip"];
-  const CATS = ["Train tickets", "Stay", "Food", "Local transport", "Boat", "Temple / darshan", "Shopping", "Other"];
+  const CATS = ["Train tickets", "Outstation cab", "Stay", "Food", "Local transport", "Boat", "Temple / darshan", "Shopping", "Other"];
 
   const DAYS = [
     { date: "2026-12-17", short: "Thu 17", title: "Leave Secunderabad", night: "On the train", city: "On the train", items: [
       ["09:25", 565, "12791 departs Secunderabad Jn. Carry food, water, blankets and medicines for 28 hours.", "train"] ] },
-    { date: "2026-12-18", short: "Fri 18", title: "Arrive in Kashi, rest", night: "Kashi (Varanasi), 1 of 4", city: "Kashi (Varanasi)", items: [
-      ["13:25", 805, "Arrive at Varanasi Jn. Cab to the hotel with the luggage.", "train"],
+    { date: "2026-12-18", short: "Fri 18", title: "Arrive, Sankat Mochan, Assi aarti", night: "Kashi (Varanasi), 1 of 4", city: "Kashi (Varanasi)", items: [
+      ["13:25", 805, "Arrive at Varanasi Jn. Cab to the homestay in Nagwa Lanka with the luggage.", "train"],
       ["14:30", 870, "Check in, lunch, rest."],
-      ["Evening", 1080, "Early dinner, early night. Ask the hotel about the nearest Vishwanath gate and a locker shop."] ] },
+      ["16:30", 990, "Sankat Mochan darshan, about 1.5 km by auto. Phones are usually not allowed inside; use the deposit counter at the gate."],
+      ["17:45", 1065, "Auto to Assi Ghat (about 1.5 km) for a glimpse of the evening Ganga Aarti. Ask at the ghat for today's start time."],
+      ["19:15", 1155, "Dinner near Lanka, early night. Tomorrow leave the homestay by 05:00 for Kaal Bhairav."] ] },
     { date: "2026-12-19", short: "Sat 19", title: "Kashi Vishwanath darshan", night: "Kashi (Varanasi), 2 of 4", city: "Kashi (Varanasi)", items: [
       ["05:30", 330, "Kaal Bhairav Temple, a short visit before Vishwanath (1.5 km, auto)."],
       ["06:30", 390, "Kashi Vishwanath with Sugam Darshan. Phones and electronics in a locker first; buy prasad and jal there."],
@@ -288,19 +290,20 @@ section[hidden] { display: none !important; }
       ["12:00", 720, "Lunch, rest. Sankat Mochan is closed 12 to 3 PM."],
       ["15:30", 930, "One cab: Sankat Mochan, Durga Kund, Tulsi Manas Mandir, BHU Vishwanath Temple."],
       ["19:00", 1140, "Godowlia shopping. Buy today, you leave tomorrow."] ] },
-    { date: "2026-12-22", short: "Tue 22", title: "Kashi to Ayodhya", night: "Ayodhya", city: "Ayodhya", items: [
+    { date: "2026-12-22", short: "Tue 22", title: "Kashi to Ayodhya by road", night: "Ayodhya", city: "Ayodhya", items: [
       ["07:00", 420, "Malaiyo in the old-city lanes (mornings only)."],
-      ["12:30", 750, "Early lunch, check out."],
-      ["13:15", 795, "Cab to Varanasi Jn. Allow an hour for traffic."],
-      ["14:25", 865, "19168 Sabarmati Exp departs Varanasi Jn.", "train"],
-      ["18:19", 1099, "Arrive at Ayodhya Dham Jn, e-rickshaw to the hotel. Saryu aarti only if everyone has energy.", "train"] ] },
-    { date: "2026-12-23", short: "Wed 23", title: "Ayodhya darshan, on to Prayagraj", night: "Prayagraj", city: "Ayodhya", items: [
+      ["08:00", 480, "Breakfast, check out. Hotel staff help carry the luggage to the cab."],
+      ["09:00", 540, "Private cab leaves for Ayodhya: about 200 km, roughly 5 hours with a tea and lunch stop.", "cab"],
+      ["14:00", 840, "Reach Ayodhya, check in, rest.", "cab"],
+      ["16:30", 990, "Hanuman Garhi (about 70 steps, take it slow). 5 minutes by cab from the hotel."],
+      ["17:30", 1050, "Saryu aarti at Ram ki Paidi around sunset."],
+      ["19:00", 1140, "Dinner, early night. Ram Mandir darshan is early tomorrow."] ] },
+    { date: "2026-12-23", short: "Wed 23", title: "Ayodhya darshan, drive to Prayagraj", night: "Prayagraj", city: "Ayodhya", items: [
       ["06:30", 390, "Ram Mandir darshan. No phones. Ask about wheelchairs or battery cars at the entrance."],
-      ["09:30", 570, "Kanak Bhawan, then Hanuman Garhi (about 70 steps, take it slow)."],
-      ["12:30", 750, "Early lunch, check out by 13:30."],
-      ["14:00", 840, "Auto or cab to Ayodhya Cantt station (7 km). Not Ayodhya Dham."],
-      ["14:50", 890, "22130 Tulsi Exp departs Ayodhya Cantt.", "train"],
-      ["17:55", 1075, "Arrive at Prayagraj Jn, cab to the hotel, early night.", "train"] ] },
+      ["09:30", 570, "Kanak Bhawan. Stop at Hanuman Garhi again if anyone missed it yesterday."],
+      ["10:30", 630, "Back to the hotel, rest, early lunch."],
+      ["12:30", 750, "Check out. Same cab leaves for Prayagraj: about 170 km, roughly 4–4.5 hours with a tea stop.", "cab"],
+      ["17:00", 1020, "Reach the Prayagraj hotel (Civil Lines), check in, early night.", "cab"] ] },
     { date: "2026-12-24", short: "Thu 24", title: "Prayagraj, then the train home", night: "On the train", city: "Prayagraj", items: [
       ["07:30", 450, "Check 12792 running status (December fog). Carry shawls for the boat."],
       ["08:00", 480, "Triveni Sangam by boat: holy dip, feed the gulls. Agree the boat price first."],
@@ -447,7 +450,7 @@ section[hidden] { display: none !important; }
         el("div", {}, el("b", { text: rupees(spent) }), el("span", { text: "Whole trip" })),
         el("div", {}, el("b", { text: rupees(spent / headcount()) }), el("span", { text: `Per person (${headcount()})` })))));
 
-    box.append(el("p", { class: "small muted", text: "Reminders show here while the page is open. Your phone won't get alerts from this page, so set alarms for the train times." }));
+    box.append(el("p", { class: "small muted", text: "Reminders show here while the page is open. Your phone won't get alerts from this page, so set alarms for the train and cab times." }));
   }
 
   function schedule(day, now) {
@@ -458,7 +461,8 @@ section[hidden] { display: none !important; }
       let cls = "";
       if (isToday && (nextIdx === -1 || i < nextIdx)) cls = "past";
       if (isToday && i === nextIdx) cls = "now";
-      const txt = el("span", {}, it[3] === "train" ? el("span", { class: "pill train", text: "Train" }) : null, it[3] === "train" ? " " : null, it[2]);
+      const tag = it[3] === "train" ? el("span", { class: "pill train", text: "Train" }) : it[3] === "cab" ? el("span", { class: "pill city", text: "Cab" }) : null;
+      const txt = el("span", {}, tag, tag ? " " : null, it[2]);
       ul.append(el("li", { class: cls }, el("span", { class: "t", text: it[0] }), txt));
     });
     return ul;
