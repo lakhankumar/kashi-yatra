@@ -1,5 +1,5 @@
 // Kashi Yatra offline cache. Bump VERSION when you change any app file.
-const VERSION = "kashi-v4";
+const VERSION = "kashi-v6";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
